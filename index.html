@@ -253,7 +253,7 @@
           <div class="card">
             <p class="num">4 / 5 · Una diferencia imposible</p>
             <h2>En el mismo canal, la diferencia es demasiado grande</h2>
-            <p>En los grupos, los clientes internacionales cancelan un <b data-k="g_int"></b> y los "portugueses", un <b data-k="g_prt"></b>. Eso no parece un comportamiento: apunta a cómo se registran los datos.</p>
+            <p>En los grupos, los clientes internacionales cancelan un <b data-k="g_int"></b> y los "portugueses", un <b data-k="g_prt"></b>. En los operadores offline, un <b data-k="o_int"></b> frente a un <b data-k="o_prt"></b>. Eso no parece un comportamiento: apunta a cómo se registran los datos.</p>
             <blockquote>"It is also common for hotels not to know the correct nationality of the customer until the moment of check-in."<cite>Antonio, Almeida y Nunes (2019), artículo original del dataset</cite></blockquote>
             <p>Una reserva cancelada nunca llega a recepción, así que su país no se corrige: Portugal es el <b data-k="comp_stay"></b> de las estancias, pero el <b data-k="comp_cancel"></b> de las cancelaciones.</p>
           </div>
@@ -262,7 +262,7 @@
           <div class="card">
             <p class="num">5 / 5 · Una señal fiable</p>
             <h2>La antelación sí se conoce al reservar</h2>
-            <p>Sin contar las no reembolsables, la tasa de cancelación sube del <b data-k="lt_first"></b> (llegada en menos de una semana) al <b data-k="lt_181"></b> (de 6 a 12 meses de antelación).</p>
+            <p>Sin contar las no reembolsables (línea azul), la tasa de cancelación sube del <b data-k="lt_first"></b> (llegada en menos de una semana) al <b data-k="lt_181"></b> (de 6 a 12 meses de antelación).</p>
             <p class="aside">La línea gris incluye las no reembolsables, que exageran la pendiente. Por encima de un año hay pocas reservas (<span data-k="lt_last_n"></span>).</p>
           </div>
         </div>
@@ -320,7 +320,7 @@
         <table>
           <thead><tr><th>Pregunta</th><th>Hipótesis</th><th>Resultado</th></tr></thead>
           <tbody>
-            <tr><td>¿Qué se asocia a la cancelación?</td><td>Más antelación, más cancelación. Un depósito no reembolsable las reduce.</td><td><b>Antelación: sí.</b> <b>Depósito: no</b>, las no reembolsables se cancelan un 99 %.</td></tr>
+            <tr><td>¿Qué se asocia a la cancelación?</td><td>Más antelación, más cancelación. Un depósito no reembolsable las reduce.</td><td><b>Antelación: sí, hasta un año.</b> <b>Depósito: no</b>, las no reembolsables se cancelan un 99 %.</td></tr>
             <tr><td>¿Cómo cambia el precio durante el año?</td><td>El Resort es más estacional que el City.</td><td><b>Sí:</b> ×4,1 en el Resort y ×1,5 en el City.</td></tr>
             <tr><td>¿Cancelan distinto portugueses e internacionales?</td><td>Los portugueses cancelan menos.</td><td><b>No:</b> cancelan más (58 % frente a 24 %), pero se explica por el tipo de reserva y el registro.</td></tr>
           </tbody>
@@ -330,7 +330,7 @@
         <table>
           <thead><tr><th>Insight</th><th>Evidencia</th><th>Limitaciones</th><th>Decisión</th></tr></thead>
           <tbody>
-            <tr><td>Las reservas "portuguesas" se cancelan más del doble.</td><td>La brecha baja de 34 a 12 puntos con reservas equivalentes. Portugal: 27 % de las estancias, 62 % de las cancelaciones.</td><td>Solo dos hoteles. En el Resort la brecha se mantiene.</td><td><b>Elegido:</b> contradice mi hipótesis y tiene consecuencias prácticas.</td></tr>
+            <tr><td>Las reservas "portuguesas" se cancelan más del doble.</td><td>La brecha baja de 34 a 11 puntos con reservas equivalentes. Portugal: 27 % de las estancias, 62 % de las cancelaciones.</td><td>Solo dos hoteles. En el Resort la brecha se mantiene.</td><td><b>Elegido:</b> contradice mi hipótesis y tiene consecuencias prácticas.</td></tr>
             <tr><td>La antelación anticipa la cancelación.</td><td>Del 10 % al 68 % según la antelación.</td><td>Inflada por las no reembolsables.</td><td><b>Apoyo:</b> cierra la historia.</td></tr>
             <tr><td>El precio del Resort es muy estacional.</td><td>De 46 € a 189 € por noche.</td><td>Previsible.</td><td><b>Descartado.</b></td></tr>
           </tbody>
@@ -377,7 +377,8 @@
     // Un decimal en los extremos (< 10 % o > 99 %) para no redondear a 0 % o 100 %
     function pct(v) { return (v * 100 < 10 || v * 100 > 99 ? f1(v * 100) : f0(v * 100)) + " %"; }
     function pct1(v) { return f1(v * 100) + " %"; }
-    function pp(a, b) { return f0((a - b) * 100); }
+    // Diferencia en puntos a partir de los porcentajes redondeados que muestran los gráficos
+    function pp(a, b) { return f0(Math.round(a * 100) - Math.round(b * 100)); }
 
     // ---------- Textos dinámicos ----------
     function keys(d) {
@@ -412,8 +413,8 @@
         // Sin decimales, igual que las etiquetas del gráfico de R
         g_int: f0(seg("Groups").INT.tasa * 100) + " %",
         g_prt: f0(seg("Groups").PRT.tasa * 100) + " %",
-        o_int: pct(seg("Offline TA/TO").INT.tasa),
-        o_prt: pct(seg("Offline TA/TO").PRT.tasa),
+        o_int: f0(seg("Offline TA/TO").INT.tasa * 100) + " %",
+        o_prt: f0(seg("Offline TA/TO").PRT.tasa * 100) + " %",
         comp_stay: pct(d.composicion.no_cancelada.pct_prt),
         comp_cancel: pct(d.composicion.cancelada.pct_prt),
         lt_first: pct(lt[0].sin_nr.tasa),
