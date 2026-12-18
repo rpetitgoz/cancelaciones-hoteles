@@ -20,6 +20,7 @@
       --blue: #257de0;
       --mark-ink: #3d3d3d;
       --mark-empty: #e7e7e7;
+      --muted: #c2c2c2;
       --on-prt: #0b0b0b;
       --on-int: #0b0b0b;
       --quote: #f3f3f3;
@@ -39,6 +40,7 @@
         --blue: #338ced;
         --mark-ink: #d0d0d0;
         --mark-empty: #303030;
+        --muted: #5c5c5c;
         --on-prt: #0b0b0b;
         --on-int: #ffffff;
         --quote: #232323;
@@ -129,6 +131,7 @@
     .m-int { fill: var(--int); }
     .m-ink { fill: var(--mark-ink); }
     .m-empty { fill: var(--mark-empty); }
+    .m-muted { fill: var(--muted); }
     .ring { stroke: var(--surface); stroke-width: 2; }
     .grid { stroke: var(--grid); stroke-width: 1; }
     .baseline { stroke: var(--axis); stroke-width: 1; }
@@ -229,7 +232,7 @@
         <div class="step" data-scene="0">
           <div class="card">
             <p class="num">1 / 7 · El problema</p>
-            <h2>Más de un tercio de las reservas no llega al hotel</h2>
+            <h2>Muchas reservas nunca llegan al hotel</h2>
             <p>Se cancelan <b data-k="total_pct"></b> de las reservas: <b data-k="total_cancel"></b> de <span data-k="total_n"></span>. Cada cancelación es una habitación que hay que volver a vender.</p>
             <p class="aside">Usa el selector de arriba para ver cada hotel por separado.</p>
           </div>
@@ -253,7 +256,7 @@
         <div class="step" data-scene="3">
           <div class="card">
             <p class="num">4 / 7 · Comparar lo comparable</p>
-            <h2>Con reservas equivalentes, la brecha se reduce</h2>
+            <h2>¿Se mantiene la brecha con reservas equivalentes?</h2>
             <p>Si se comparan solo las reservas sin depósito, la diferencia baja de <b data-k="gap1"></b> a <b data-k="gap2"></b> puntos. Si además se miran solo las agencias online, queda en <b data-k="gap3"></b>.</p>
             <p data-k="gap_sentence"></p>
           </div>
@@ -261,7 +264,7 @@
         <div class="step" data-scene="4">
           <div class="card">
             <p class="num">5 / 7 · Una diferencia imposible</p>
-            <h2>En el mismo canal, unos casi nunca cancelan y otros casi siempre</h2>
+            <h2>En el mismo canal, la diferencia es demasiado grande</h2>
             <p>En los grupos, los clientes internacionales cancelan un <b data-k="g_int"></b> y los "portugueses", un <b data-k="g_prt"></b>. En los operadores offline: <b data-k="o_int"></b> frente a <b data-k="o_prt"></b>.</p>
             <p>Una diferencia tan extrema dentro del mismo canal no parece un comportamiento. Apunta a cómo se registran los datos.</p>
           </div>
@@ -279,7 +282,7 @@
             <p class="num">7 / 7 · Una señal fiable</p>
             <h2>La antelación sí se conoce al reservar</h2>
             <p>Sin contar las no reembolsables, la tasa de cancelación sube del <b data-k="lt_first"></b> (llegada en menos de una semana) al <b data-k="lt_181"></b> (de 6 a 12 meses de antelación).</p>
-            <p class="aside">La línea gris incluye las no reembolsables, que exageran la pendiente.</p>
+            <p class="aside">La línea gris incluye las no reembolsables, que exageran la pendiente. Por encima de un año hay pocas reservas (<span data-k="lt_last_n"></span>).</p>
           </div>
         </div>
       </div>
@@ -389,7 +392,8 @@
     const SEGMENT = { "Groups": "Grupos", "Offline TA/TO": "Operadores offline", "Online TA": "Agencias online", "Direct": "Directas", "Corporate": "Empresas" };
 
     // Porcentaje con una cifra decimal solo por debajo del 10 %
-    function pct(v) { return (v * 100 < 10 ? f1(v * 100) : f0(v * 100)) + " %"; }
+    // Un decimal en los extremos (< 10 % o > 99 %) para no redondear a 0 % o 100 %
+    function pct(v) { return (v * 100 < 10 || v * 100 > 99 ? f1(v * 100) : f0(v * 100)) + " %"; }
     function pct1(v) { return f1(v * 100) + " %"; }
     function pp(a, b) { return f0((a - b) * 100); }
 
@@ -417,7 +421,7 @@
         ratio: f1(d.origen.PRT.tasa / d.origen.INT.tasa),
         nr_prt: pct(d.non_refund.PRT.pct),
         nr_int: pct1(d.non_refund.INT.pct),
-        nr_cancel: pct1(d.deposito["Non Refund"].tasa),
+        nr_cancel: pct(d.deposito["Non Refund"].tasa),
         nr_grupos: pct(d.nr_grupos),
         gap1: pp(c[0].PRT.tasa, c[0].INT.tasa),
         gap2: pp(c[1].PRT.tasa, c[1].INT.tasa),
@@ -432,7 +436,7 @@
         lt_first: pct(lt[0].sin_nr.tasa),
         lt_181: pct(lt[4].sin_nr.tasa),
         lt_last: pct(lt[5].sin_nr.tasa),
-        lt_last_n: fInt(lt[5].sin_nr.n) + " reservas"
+        lt_last_n: fInt(lt[5].sin_nr.n)
       };
     }
 
@@ -640,7 +644,7 @@
           }));
           hbars(g, rows, { top: 80, left: 200, right: 560, rowH: 80, barH: 24 });
           g.append("text").attr("class", "t1").attr("x", 200).attr("y", 310).style("font-size", "18px")
-            .text(`×${f1(d.origen.PRT.tasa / d.origen.INT.tasa)} más cancelaciones`);
+            .text(`${f1(d.origen.PRT.tasa / d.origen.INT.tasa)} veces más cancelaciones`);
           setTable(["Origen", "Reservas", "Cancelación"], ["PRT", "INT"].map((k) => [ORIGIN[k], fInt(d.origen[k].n), pct1(d.origen[k].tasa)]));
         }
       },
@@ -655,8 +659,9 @@
           hbars(g, a, { top: 52, left: 200, right: 560, rowH: 44, barH: 22 });
           g.append("text").attr("class", "t1").attr("x", 20).attr("y", 206).style("font-weight", 650).text("Tasa de cancelación, según el depósito");
           const dep = [["Non Refund", "No reembolsable"], ["No Deposit", "Sin depósito"], ["Refundable", "Reembolsable"]];
-          const b = dep.filter(([k]) => d.deposito[k]).map(([k, l]) => ({
-            label: l, v: d.deposito[k].tasa, cls: k === "Non Refund" ? "m-ink" : "m-empty", bold: k === "Non Refund",
+          // "Reembolsable" solo va a la tabla: hay muy pocas reservas (20 en el City)
+          const b = dep.filter(([k]) => d.deposito[k] && k !== "Refundable").map(([k, l]) => ({
+            label: l, v: d.deposito[k].tasa, cls: k === "Non Refund" ? "m-ink" : "m-muted", bold: k === "Non Refund",
             tip: [{ value: pct1(d.deposito[k].tasa), label: `${l} · ${fInt(d.deposito[k].n)} reservas` }]
           }));
           hbars(g, b, { top: 232, left: 200, right: 560, rowH: 40, barH: 22 });
