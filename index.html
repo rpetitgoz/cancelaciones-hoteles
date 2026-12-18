@@ -231,7 +231,7 @@
             <p class="num">1 / 7 · El problema</p>
             <h2>Más de un tercio de las reservas no llega al hotel</h2>
             <p>Se cancelan <b data-k="total_pct"></b> de las reservas: <b data-k="total_cancel"></b> de <span data-k="total_n"></span>. Cada cancelación es una habitación que hay que volver a vender.</p>
-            <p class="aside">Usa el selector de arriba para ver cada hotel por separado. Todos los gráficos y cifras se actualizan.</p>
+            <p class="aside">Usa el selector de arriba para ver cada hotel por separado.</p>
           </div>
         </div>
         <div class="step" data-scene="1">
@@ -279,7 +279,7 @@
             <p class="num">7 / 7 · Una señal fiable</p>
             <h2>La antelación sí se conoce al reservar</h2>
             <p>Sin contar las no reembolsables, la tasa de cancelación sube del <b data-k="lt_first"></b> (llegada en menos de una semana) al <b data-k="lt_181"></b> (de 6 a 12 meses de antelación).</p>
-            <p class="aside">Las reservas con más de un año de antelación son pocas (<span data-k="lt_last_n"></span>) y bajan al <span data-k="lt_last"></span>. La línea gris incluye las no reembolsables, que exageran la pendiente.</p>
+            <p class="aside">La línea gris incluye las no reembolsables, que exageran la pendiente.</p>
           </div>
         </div>
       </div>
@@ -306,79 +306,55 @@
 
         <div class="cols">
           <div>
-            <h3>Qué haría con este resultado</h3>
+            <h3>Qué hacer</h3>
             <ol>
-              <li><b>No exigir depósito por nacionalidad.</b> La diferencia se debe sobre todo al tipo de reserva y al registro, no a los clientes.</li>
-              <li><b>Revisar los bloques de grupos y operadores.</b> Concentran las reservas no reembolsables canceladas. Las condiciones de liberación de esos cupos son la palanca real.</li>
-              <li><b>Usar la antelación y el canal</b> para decidir el overbooking y las condiciones de la tarifa.</li>
-              <li><b>Registrar el país al reservar</b>, no solo en el check-in. Así las cancelaciones no quedan con un valor que no les corresponde.</li>
+              <li><b>No exigir depósito por nacionalidad.</b></li>
+              <li><b>Revisar las condiciones de los bloques de grupos y operadores</b>, que concentran las cancelaciones.</li>
+              <li><b>Usar la antelación y el canal</b> para prever cancelaciones, y registrar el país al reservar.</li>
             </ol>
           </div>
           <div>
             <h3>Limitaciones</h3>
             <ul>
-              <li>Solo dos hoteles de Portugal, con llegadas entre julio de 2015 y agosto de 2017.</li>
-              <li>Es un análisis observacional: muestra asociaciones, no causas.</li>
-              <li>El artículo confirma que la nacionalidad no suele conocerse hasta el check-in, pero no dice qué valor se guarda mientras tanto. Que sea Portugal se deduce de los datos.</li>
-              <li>En el Resort queda una diferencia de unos 20 puntos en las reservas online sin depósito, que esta historia no termina de explicar.</li>
+              <li>Solo dos hoteles (2015-2017) y un análisis observacional.</li>
+              <li>El artículo no dice qué país se guarda antes del check-in: que sea Portugal se deduce de los datos.</li>
+              <li>En el Resort queda una diferencia de unos 20 puntos sin explicar.</li>
             </ul>
           </div>
         </div>
 
-        <h3>Datos y método</h3>
-        <p class="method">
-          Datos: <i>Hotel booking demand datasets</i> (Antonio, Almeida y Nunes, 2019, Data in Brief 22, 41-49, <a href="https://doi.org/10.1016/j.dib.2018.11.126">doi:10.1016/j.dib.2018.11.126</a>).
-          Se aplica la misma limpieza que en el notebook de la asignatura: se quitan las reservas con 5 o más adultos, niños o bebés, las de ADR ≤ 0 o ≥ 1.000 € y las de 0 noches o 0 huéspedes. Quedan 117.395 reservas.
-          "Registrada como Portugal" significa <code>country = PRT</code>. Las 467 reservas sin país se excluyen de las comparaciones por origen.
-          El análisis exploratorio se hizo en un notebook de R (ggplot2). Los agregados de esta página se calculan con un script de R a partir del CSV original y se dibujan con D3.js.
-        </p>
+        <p class="method">Datos: Antonio, Almeida y Nunes (2019), <i>Hotel booking demand datasets</i>, <a href="https://doi.org/10.1016/j.dib.2018.11.126">doi:10.1016/j.dib.2018.11.126</a>. Con la limpieza del notebook de la asignatura quedan 117.395 reservas. Análisis en R y página en D3.js.</p>
       </div>
     </section>
 
     <section class="after proc" id="proceso" aria-labelledby="proc-title">
       <div class="wrap">
         <h2 id="proc-title">Cómo se construyó esta historia</h2>
-        <p class="method">El proceso seguido, de las preguntas iniciales a la historia. El análisis exploratorio completo se hizo en un notebook de R.</p>
 
-        <h3>1. Preguntas iniciales e hipótesis</h3>
+        <h3>1. Preguntas iniciales</h3>
         <table>
-          <thead><tr><th>Pregunta</th><th>Hipótesis inicial</th><th>Resultado</th></tr></thead>
+          <thead><tr><th>Pregunta</th><th>Hipótesis</th><th>Resultado</th></tr></thead>
           <tbody>
-            <tr><td>¿Qué se asocia a la cancelación (antelación, depósito, canal)?</td><td>Cuanto antes se reserva, más se cancela. Un depósito no reembolsable reduce las cancelaciones.</td><td><b>Antelación: confirmada, con matices.</b> Del 10 % al 68 %, pero parte del efecto viene de las no reembolsables. <b>Depósito: contradicha.</b> Las no reembolsables se cancelan en un 99 % de los casos.</td></tr>
-            <tr><td>¿Cómo cambian el precio y la demanda a lo largo del año?</td><td>El Resort es mucho más estacional que el City.</td><td><b>Confirmada.</b> El precio del Resort se multiplica por 4,1 entre noviembre y agosto; el del City, por 1,5.</td></tr>
-            <tr><td>¿Se comportan distinto portugueses e internacionales?</td><td>Los residentes en Portugal cancelan menos.</td><td><b>Contradicha y después matizada.</b> Cancelan un 58 % frente a un 24 %, pero la brecha se reduce con reservas equivalentes y en parte se debe al registro.</td></tr>
+            <tr><td>¿Qué se asocia a la cancelación?</td><td>Más antelación, más cancelación. Un depósito no reembolsable las reduce.</td><td><b>Antelación: sí.</b> <b>Depósito: no</b>, las no reembolsables se cancelan un 99 %.</td></tr>
+            <tr><td>¿Cómo cambia el precio durante el año?</td><td>El Resort es más estacional que el City.</td><td><b>Sí:</b> ×4,1 en el Resort y ×1,5 en el City.</td></tr>
+            <tr><td>¿Cancelan distinto portugueses e internacionales?</td><td>Los portugueses cancelan menos.</td><td><b>No:</b> cancelan más (58 % frente a 24 %), pero se explica por el tipo de reserva y el registro.</td></tr>
           </tbody>
         </table>
 
         <h3>2. Posibles insights</h3>
         <table>
-          <thead><tr><th>Posible insight</th><th>Evidencia</th><th>Limitaciones</th><th>Decisión</th></tr></thead>
+          <thead><tr><th>Insight</th><th>Evidencia</th><th>Limitaciones</th><th>Decisión</th></tr></thead>
           <tbody>
-            <tr><td>1. Las reservas "portuguesas" se cancelan más del doble, pero se explica por el tipo de reserva y el registro del país.</td><td>La brecha baja de 34 a 17 y a 12 puntos. En grupos: 85 % frente a 7 %. Portugal pasa del 27 % de las estancias al 62 % de las cancelaciones.</td><td>Variables de confusión. Solo dos hoteles. En el Resort queda una brecha de unos 20 puntos.</td><td><b>Elegido.</b> Contradice la hipótesis, tiene una consecuencia práctica y obliga a validar el hallazgo.</td></tr>
-            <tr><td>2. La antelación es la señal más clara de cancelación.</td><td>Del 10 % (menos de 7 días) al 68 % (más de un año).</td><td>Mezclada con las no reembolsables: sin ellas, del 9 % al 40 % (de 6 a 12 meses).</td><td><b>Apoyo.</b> Es la señal fiable con la que se cierra la historia.</td></tr>
-            <tr><td>3. El precio del Resort es muy estacional.</td><td>Precio mediano de 46 € a 189 € en el Resort y de 80 € a 120 € en el City.</td><td>Resultado previsible; no controla el tipo de habitación.</td><td><b>Descartado</b> por previsible.</td></tr>
+            <tr><td>Las reservas "portuguesas" se cancelan más del doble.</td><td>La brecha baja de 34 a 12 puntos con reservas equivalentes. Portugal: 27 % de las estancias, 62 % de las cancelaciones.</td><td>Solo dos hoteles. En el Resort la brecha se mantiene.</td><td><b>Elegido:</b> contradice mi hipótesis y tiene consecuencias prácticas.</td></tr>
+            <tr><td>La antelación anticipa la cancelación.</td><td>Del 10 % al 68 % según la antelación.</td><td>Inflada por las no reembolsables.</td><td><b>Apoyo:</b> cierra la historia.</td></tr>
+            <tr><td>El precio del Resort es muy estacional.</td><td>De 46 € a 189 € por noche.</td><td>Previsible.</td><td><b>Descartado.</b></td></tr>
           </tbody>
         </table>
 
-        <h3>3. De la Big Idea inicial a la final</h3>
-        <p><b>Inicial:</b> "Los clientes portugueses cancelan más del doble que los internacionales, así que los hoteles deberían exigirles depósito."</p>
-        <p><b>Final:</b> "La alta cancelación 'portuguesa' no es un rasgo de los clientes. Se explica por el tipo de reserva y por cómo se registra la nacionalidad. Para anticipar cancelaciones conviene usar lo que se sabe al reservar (antelación, depósito, canal), no el país."</p>
-        <p><b>Qué la cambió:</b> la brecha se reducía a un tercio al comparar reservas equivalentes; las diferencias dentro de un mismo canal eran demasiado extremas para ser un comportamiento; y el artículo original confirma que la nacionalidad se conoce en el check-in. Al separar por hotel apareció un matiz: en el City la brecha casi desaparece y en el Resort se mantiene. Se enseña con el selector de hotel y se recoge como limitación.</p>
-
-        <h3>4. Objetivo, público y guion</h3>
-        <p><b>Objetivo:</b> evitar una decisión basada en una correlación engañosa y proponer señales fiables. <b>Público:</b> dirección comercial y revenue managers de hoteles; conocen el negocio, pero no tienen por qué dominar la estadística. <b>Contexto:</b> un informe web que se lee solo; por eso avanza con el scroll y cada título da la conclusión.</p>
-        <p><b>Guion en tres actos:</b> contexto (escenas 1 y 2, la lectura tentadora), desarrollo (escenas 3 a 6, se pone a prueba y se explica) y conclusión (escena 7 y cierre, la señal fiable y las recomendaciones).</p>
-
-        <h3>5. Herramientas</h3>
-        <p>R y ggplot2 para explorar y validar; un script de R para calcular los agregados desde el CSV con la misma limpieza; D3.js para la página; GitHub Pages para publicarla. Se descartó Flourish porque la historia necesitaba que un mismo filtro actualizara a la vez gráficos y textos, y un gráfico de pesas a medida.</p>
-
-        <h3>6. Decisiones de diseño</h3>
-        <ul>
-          <li><b>Gráficos:</b> unidades para "37 de cada 100"; barras desde 0 % para comparar tasas; gráfico de pesas para mostrar la distancia entre grupos y cómo se encoge; barras al 100 % para la composición; líneas para la antelación. Sin doble eje.</li>
-          <li><b>Color:</b> un solo acento (naranja) para "registradas como Portugal" y gris para el resto, igual en todas las escenas. El azul solo aparece para la señal fiable. La paleta se ha comprobado para daltonismo y todos los valores llevan etiqueta.</li>
-          <li><b>Tipografía y textos:</b> una única sans del sistema. Cada título dice la conclusión de su escena, y las cifras del texto se calculan a partir de los datos.</li>
-          <li><b>Interactividad:</b> el selector de hotel sirve para comprobar si el hallazgo se mantiene; los tooltips dan el número de reservas; cada escena tiene su tabla de datos. Hay modo oscuro y versión para móvil.</li>
-        </ul>
+        <h3>3. Big Idea</h3>
+        <p><b>Inicial:</b> "Los portugueses cancelan más del doble: hay que exigirles depósito."<br>
+        <b>Final:</b> "No es el país: es el tipo de reserva y cómo se registra la nacionalidad."<br>
+        <b>Qué la cambió:</b> la brecha se encogía al comparar reservas equivalentes, era imposible dentro de un mismo canal, y el artículo original confirma que la nacionalidad se conoce en el check-in.</p>
       </div>
     </section>
   </main>
