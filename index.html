@@ -73,7 +73,11 @@
       border-bottom: 1px solid var(--border);
     }
     .filters .wrap { display: flex; align-items: center; gap: 12px; padding: 10px 0; flex-wrap: wrap; }
-    .filters span { font-size: 14px; color: var(--ink-2); }
+    #hotel-label { font-size: 14px; color: var(--ink-2); }
+    .jump { margin-left: auto; display: flex; gap: 16px; font-size: 14px; }
+    .jump a { color: var(--ink-2); text-decoration: none; }
+    .jump a:hover { color: var(--ink); text-decoration: underline; }
+    #historia, #conclusion, #proceso { scroll-margin-top: 56px; }
     .seg { display: inline-flex; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 3px; gap: 2px; }
     .seg button {
       font: inherit; font-size: 14px; border: 0; background: transparent; color: var(--ink);
@@ -189,7 +193,7 @@
       .cols { grid-template-columns: 1fr; }
       .filters .wrap { gap: 6px; }
       .seg button { padding: 5px 8px; font-size: 13px; }
-      .seg .long, #hotel-label { display: none; }
+      .seg .long, #hotel-label, .jump { display: none; }
     }
   </style>
 </head>
@@ -203,7 +207,7 @@
     </div>
   </header>
 
-  <nav class="filters" aria-label="Filtro de hotel">
+  <nav class="filters" aria-label="Filtro de hotel y navegación">
     <div class="wrap">
       <span id="hotel-label">Hotel</span>
       <div class="seg" role="radiogroup" aria-labelledby="hotel-label">
@@ -211,11 +215,16 @@
         <button type="button" role="radio" aria-checked="false" data-hotel="city">City<span class="long"> Hotel</span> · Lisboa</button>
         <button type="button" role="radio" aria-checked="false" data-hotel="resort">Resort<span class="long"> Hotel</span> · Algarve</button>
       </div>
+      <div class="jump" aria-label="Partes de la página">
+        <a href="#historia">Historia</a>
+        <a href="#conclusion">Conclusión</a>
+        <a href="#proceso">Cómo se construyó</a>
+      </div>
     </div>
   </nav>
 
   <main>
-    <section class="wrap scrolly" aria-label="Historia">
+    <section class="wrap scrolly" id="historia" aria-label="Historia">
       <div class="steps">
         <div class="step" data-scene="0">
           <div class="card">
@@ -238,7 +247,7 @@
             <p class="num">3 / 7 · No todas las reservas son iguales</p>
             <h2>Las reservas no reembolsables se cancelan casi siempre</h2>
             <p>El <b data-k="nr_prt"></b> de las reservas portuguesas son <i>no reembolsables</i>, frente al <b data-k="nr_int"></b> de las internacionales. Y ese tipo de reserva figura como cancelada en el <b data-k="nr_cancel"></b> de los casos.</p>
-            <p>No parecen viajeros que cambian de planes: en el conjunto de los datos, el 97 % de estas reservas llegan por grupos y operadores turísticos. Son bloques de habitaciones que se reservan y luego se liberan.</p>
+            <p>No parecen viajeros que cambian de planes: el <b data-k="nr_grupos"></b> de estas reservas llegan por grupos y operadores turísticos. Son bloques de habitaciones que se reservan y luego se liberan.</p>
           </div>
         </div>
         <div class="step" data-scene="3">
@@ -290,7 +299,7 @@
       </div>
     </section>
 
-    <section class="after">
+    <section class="after" id="conclusion">
       <div class="wrap">
         <h2>Conclusión</h2>
         <p class="big-idea">La alta cancelación "portuguesa" no es un rasgo de los clientes. Se explica por el tipo de reserva y por cómo se registra la nacionalidad. Para anticipar cancelaciones conviene usar lo que se sabe al reservar (antelación, depósito, canal), no el país.</p>
@@ -326,10 +335,10 @@
       </div>
     </section>
 
-    <section class="after proc" aria-labelledby="proc-title">
+    <section class="after proc" id="proceso" aria-labelledby="proc-title">
       <div class="wrap">
         <h2 id="proc-title">Cómo se construyó esta historia</h2>
-        <p class="method">El proceso de la PEC, de las preguntas iniciales a la historia. El análisis completo está en el notebook de R.</p>
+        <p class="method">El proceso seguido, de las preguntas iniciales a la historia. El análisis exploratorio completo se hizo en un notebook de R.</p>
 
         <h3>1. Preguntas iniciales e hipótesis</h3>
         <table>
@@ -346,14 +355,14 @@
           <thead><tr><th>Posible insight</th><th>Evidencia</th><th>Limitaciones</th><th>Decisión</th></tr></thead>
           <tbody>
             <tr><td>1. Las reservas "portuguesas" se cancelan más del doble, pero se explica por el tipo de reserva y el registro del país.</td><td>La brecha baja de 34 a 17 y a 12 puntos. En grupos: 85 % frente a 7 %. Portugal pasa del 27 % de las estancias al 62 % de las cancelaciones.</td><td>Variables de confusión. Solo dos hoteles. En el Resort queda una brecha de unos 20 puntos.</td><td><b>Elegido.</b> Contradice la hipótesis, tiene una consecuencia práctica y obliga a validar el hallazgo.</td></tr>
-            <tr><td>2. La antelación es la señal más clara de cancelación.</td><td>Del 10 % (menos de 7 días) al 68 % (más de un año).</td><td>Mezclada con las no reembolsables; sin ellas, del 9 % al 40 %.</td><td><b>Apoyo.</b> Es la señal fiable con la que se cierra la historia.</td></tr>
+            <tr><td>2. La antelación es la señal más clara de cancelación.</td><td>Del 10 % (menos de 7 días) al 68 % (más de un año).</td><td>Mezclada con las no reembolsables: sin ellas, del 9 % al 40 % (de 6 a 12 meses).</td><td><b>Apoyo.</b> Es la señal fiable con la que se cierra la historia.</td></tr>
             <tr><td>3. El precio del Resort es muy estacional.</td><td>Precio mediano de 46 € a 189 € en el Resort y de 80 € a 120 € en el City.</td><td>Resultado previsible; no controla el tipo de habitación.</td><td><b>Descartado</b> por previsible.</td></tr>
           </tbody>
         </table>
 
         <h3>3. De la Big Idea inicial a la final</h3>
         <p><b>Inicial:</b> "Los clientes portugueses cancelan más del doble que los internacionales, así que los hoteles deberían exigirles depósito."</p>
-        <p><b>Final:</b> "La alta cancelación 'portuguesa' no es un rasgo de los clientes. Se explica por el tipo de reserva y por cómo se registra la nacionalidad. Para anticipar cancelaciones conviene usar lo que se sabe al reservar, no el país."</p>
+        <p><b>Final:</b> "La alta cancelación 'portuguesa' no es un rasgo de los clientes. Se explica por el tipo de reserva y por cómo se registra la nacionalidad. Para anticipar cancelaciones conviene usar lo que se sabe al reservar (antelación, depósito, canal), no el país."</p>
         <p><b>Qué la cambió:</b> la brecha se reducía a un tercio al comparar reservas equivalentes; las diferencias dentro de un mismo canal eran demasiado extremas para ser un comportamiento; y el artículo original confirma que la nacionalidad se conoce en el check-in. Al separar por hotel apareció un matiz: en el City la brecha casi desaparece y en el Resort se mantiene. Se enseña con el selector de hotel y se recoge como limitación.</p>
 
         <h3>4. Objetivo, público y guion</h3>
@@ -433,6 +442,7 @@
         nr_prt: pct(d.non_refund.PRT.pct),
         nr_int: pct1(d.non_refund.INT.pct),
         nr_cancel: pct1(d.deposito["Non Refund"].tasa),
+        nr_grupos: pct(d.nr_grupos),
         gap1: pp(c[0].PRT.tasa, c[0].INT.tasa),
         gap2: pp(c[1].PRT.tasa, c[1].INT.tasa),
         gap3: pp(c[2].PRT.tasa, c[2].INT.tasa),
@@ -601,7 +611,7 @@
         g.append("text").attr("class", "tv").attr("x", x(r[hi].tasa) + 12).attr("y", y + 5).text(pct(r[hi].tasa));
         const gap = (r.PRT.tasa - r.INT.tasa) * 100;
         g.append("text").attr("class", "tv").attr("x", W - 10).attr("y", y + 5).attr("text-anchor", "end")
-          .text((gap >= 0 ? "+" : "−") + f0(Math.abs(gap)) + " pp");
+          .text((gap >= 0 ? "+" : "−") + f0(Math.abs(gap)) + " puntos");
         const hit = g.append("rect").datum(r).attr("class", "hit").attr("x", 0).attr("y", y - o.rowH / 2).attr("width", W).attr("height", o.rowH);
         bindTip(hit, (d) => [
           { value: d.label, label: "" },
@@ -685,7 +695,7 @@
         draw(g, d) {
           const rows = d.controles.map((c, i) => ({ label: c.filtro, PRT: c.PRT, INT: c.INT, bold: i === 0 }));
           dumbbell(g, rows, { top: 96, left: 200, right: 540, rowH: 84 });
-          setTable(["Comparación", "Portugal", "Internacional", "Diferencia"], rows.map((r) => [r.label, pct1(r.PRT.tasa), pct1(r.INT.tasa), pp(r.PRT.tasa, r.INT.tasa) + " pp"]));
+          setTable(["Comparación", "Portugal", "Internacional", "Diferencia"], rows.map((r) => [r.label, pct1(r.PRT.tasa), pct1(r.INT.tasa), pp(r.PRT.tasa, r.INT.tasa) + " puntos"]));
         }
       },
       {
@@ -694,7 +704,7 @@
           const rows = d.segmento.map((s) => ({ label: SEGMENT[s.segmento], PRT: s.PRT, INT: s.INT, bold: s.segmento === "Groups" || s.segmento === "Offline TA/TO" }))
             .sort((a, b) => (b.PRT.tasa - b.INT.tasa) - (a.PRT.tasa - a.INT.tasa));
           dumbbell(g, rows, { top: 84, left: 150, right: 540, rowH: 58 });
-          setTable(["Canal", "Portugal", "Internacional", "Diferencia"], rows.map((r) => [r.label, `${pct1(r.PRT.tasa)} (n = ${fInt(r.PRT.n)})`, `${pct1(r.INT.tasa)} (n = ${fInt(r.INT.n)})`, pp(r.PRT.tasa, r.INT.tasa) + " pp"]));
+          setTable(["Canal", "Portugal", "Internacional", "Diferencia"], rows.map((r) => [r.label, `${pct1(r.PRT.tasa)} (n = ${fInt(r.PRT.n)})`, `${pct1(r.INT.tasa)} (n = ${fInt(r.INT.n)})`, pp(r.PRT.tasa, r.INT.tasa) + " puntos"]));
         }
       },
       {
