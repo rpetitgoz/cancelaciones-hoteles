@@ -1,0 +1,781 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Historia visual sobre las cancelaciones de reservas en dos hoteles de Portugal: por qué la nacionalidad registrada engaña y qué señales sí son fiables.">
+  <title>¿Cancelan más los portugueses? | PEC3 Visualización de datos</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #f9f9f9;
+      --surface: #ffffff;
+      --ink: #191919;
+      --ink-2: #666666;
+      --grid: #e7e7e7;
+      --axis: #c2c2c2;
+      --border: rgba(11, 11, 11, 0.10);
+      --prt: #f47230;
+      --int: #a3a3a3;
+      --blue: #257de0;
+      --mark-ink: #3d3d3d;
+      --mark-empty: #e7e7e7;
+      --on-prt: #0b0b0b;
+      --on-int: #0b0b0b;
+      --quote: #f3f3f3;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --page: #0b0b0b;
+        --surface: #191919;
+        --ink: #efefef;
+        --ink-2: #9c9c9c;
+        --grid: #303030;
+        --axis: #474747;
+        --border: rgba(255, 255, 255, 0.10);
+        --prt: #e76624;
+        --int: #6e6e6e;
+        --blue: #338ced;
+        --mark-ink: #d0d0d0;
+        --mark-empty: #303030;
+        --on-prt: #0b0b0b;
+        --on-int: #ffffff;
+        --quote: #232323;
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    a { color: inherit; text-underline-offset: 3px; }
+    a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    .wrap { width: min(1180px, calc(100% - 40px)); margin-inline: auto; }
+
+    /* Cabecera */
+    .hero { padding: 72px 0 48px; }
+    .kicker { font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 12px; }
+    h1 { font-size: clamp(34px, 5vw, 56px); line-height: 1.08; margin: 0 0 18px; font-weight: 700; max-width: 15ch; }
+    .lead { font-size: 20px; color: var(--ink-2); max-width: 46ch; margin: 0 0 24px; }
+    .byline { font-size: 14px; color: var(--ink-2); margin: 0; }
+    .scroll-hint { margin-top: 36px; font-size: 14px; color: var(--ink-2); }
+
+    /* Filtro */
+    .filters {
+      position: sticky; top: 0; z-index: 10;
+      background: color-mix(in srgb, var(--page) 92%, transparent);
+      backdrop-filter: blur(6px);
+      border-bottom: 1px solid var(--border);
+    }
+    .filters .wrap { display: flex; align-items: center; gap: 12px; padding: 10px 0; flex-wrap: wrap; }
+    .filters span { font-size: 14px; color: var(--ink-2); }
+    .seg { display: inline-flex; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 3px; gap: 2px; }
+    .seg button {
+      font: inherit; font-size: 14px; border: 0; background: transparent; color: var(--ink);
+      padding: 6px 12px; border-radius: 6px; cursor: pointer;
+    }
+    .seg button:hover { background: var(--grid); }
+    .seg button[aria-checked="true"] { background: var(--ink); color: var(--surface); font-weight: 600; }
+
+    /* Scrollytelling */
+    .scrolly { display: grid; grid-template-columns: minmax(280px, 400px) 1fr; gap: 48px; position: relative; }
+    .scrolly > * { min-width: 0; }
+    .steps { padding: 10vh 0 30vh; }
+    .step { min-height: 85vh; display: flex; align-items: center; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 22px 24px; opacity: .35; transition: opacity .3s;
+    }
+    .step.active .card { opacity: 1; }
+    .card .num { font-size: 13px; color: var(--ink-2); margin: 0 0 4px; }
+    .card h2 { font-size: 22px; line-height: 1.25; margin: 0 0 10px; }
+    .card p { margin: 0 0 10px; }
+    .card p:last-child { margin-bottom: 0; }
+    .card b { font-weight: 650; }
+    .card .aside { font-size: 15px; color: var(--ink-2); }
+    blockquote {
+      margin: 12px 0; padding: 10px 14px; background: var(--quote); border-radius: 8px;
+      font-size: 15px; font-style: italic;
+    }
+    blockquote cite { display: block; font-style: normal; font-size: 13px; color: var(--ink-2); margin-top: 6px; }
+    .figure-col { position: relative; }
+    .figure-wrap { position: sticky; top: 64px; height: calc(100vh - 80px); display: flex; align-items: center; }
+    figure {
+      margin: 0; width: 100%; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 18px 20px 12px;
+    }
+    figure h3 { font-size: 18px; margin: 0; line-height: 1.3; }
+    .fig-sub { font-size: 14px; color: var(--ink-2); margin: 2px 0 6px; }
+    #chart { width: 100%; height: auto; max-height: calc(100vh - 250px); display: block; }
+    #chart text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    details { font-size: 14px; color: var(--ink-2); margin-top: 6px; }
+    summary { cursor: pointer; }
+    table { border-collapse: collapse; width: 100%; margin-top: 8px; font-variant-numeric: tabular-nums; color: var(--ink); }
+    th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--grid); }
+    th { color: var(--ink-2); font-weight: 600; }
+    td.n, th.n { text-align: right; }
+
+    /* Marcas de los gráficos */
+    .m-prt { fill: var(--prt); }
+    .m-int { fill: var(--int); }
+    .m-ink { fill: var(--mark-ink); }
+    .m-empty { fill: var(--mark-empty); }
+    .ring { stroke: var(--surface); stroke-width: 2; }
+    .grid { stroke: var(--grid); stroke-width: 1; }
+    .baseline { stroke: var(--axis); stroke-width: 1; }
+    .connector { stroke: var(--axis); stroke-width: 2; }
+    .t1 { fill: var(--ink); font-size: 14px; }
+    .t2 { fill: var(--ink-2); font-size: 12.5px; }
+    .tv { fill: var(--ink); font-size: 14px; font-weight: 650; }
+    .tin-prt { fill: var(--on-prt); font-size: 14px; font-weight: 650; }
+    .tin-int { fill: var(--on-int); font-size: 14px; font-weight: 650; }
+    .line-all { fill: none; stroke: var(--int); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .line-nr { fill: none; stroke: var(--blue); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .dot-all { fill: var(--int); }
+    .dot-nr { fill: var(--blue); }
+    .crosshair { stroke: var(--ink-2); stroke-width: 1; }
+    .hit { fill: transparent; cursor: default; }
+    .hit:hover + .lift, .lift.on { opacity: .82; }
+    #chart .fade { animation: fade .45s ease both; }
+    @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { #chart .fade { animation: none; } html { scroll-behavior: auto; } }
+
+    .tip {
+      position: fixed; pointer-events: none; z-index: 20; display: none;
+      background: var(--surface); color: var(--ink); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 10px; font-size: 13px; line-height: 1.4;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, .12); max-width: 260px;
+    }
+    .tip .row { display: flex; align-items: center; gap: 8px; }
+    .tip .key { width: 12px; height: 3px; border-radius: 2px; flex: none; }
+    .tip .v { font-weight: 650; font-size: 14px; }
+    .tip .l { color: var(--ink-2); }
+
+    /* Conclusión y método */
+    .after { padding: 40px 0 80px; }
+    .after h2 { font-size: 30px; margin: 0 0 16px; }
+    .after h3 { font-size: 20px; margin: 32px 0 10px; }
+    .big-idea {
+      background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--prt);
+      border-radius: 12px; padding: 20px 24px; font-size: 21px; line-height: 1.45; max-width: 60ch;
+    }
+    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+    .after ul, .after ol { padding-left: 22px; }
+    .after li { margin-bottom: 8px; }
+    .method { font-size: 15px; color: var(--ink-2); max-width: 75ch; }
+    footer { border-top: 1px solid var(--border); padding: 20px 0 40px; font-size: 13px; color: var(--ink-2); }
+
+    @media (max-width: 900px) {
+      .scrolly { grid-template-columns: 1fr; gap: 0; }
+      .figure-col { order: -1; position: sticky; top: 50px; z-index: 3; height: 0; }
+      .figure-wrap { position: relative; top: 0; height: auto; display: block; }
+      figure { padding: 10px 12px 6px; border-radius: 10px; }
+      figure h3 { font-size: 15px; }
+      .fig-sub { font-size: 12px; margin-bottom: 2px; }
+      #chart { max-height: 42vh; }
+      details { display: none; }
+      .steps { padding-top: 62vh; }
+      .step { min-height: 100vh; align-items: flex-end; padding-bottom: 8vh; }
+      .card { opacity: 1; box-shadow: 0 6px 24px rgba(0, 0, 0, .12); position: relative; z-index: 4; }
+      .cols { grid-template-columns: 1fr; }
+      .filters .wrap { gap: 6px; }
+      .seg button { padding: 5px 8px; font-size: 13px; }
+      .seg .long, #hotel-label { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="kicker">PEC3 · Visualización de datos · UOC</p>
+      <h1>¿Cancelan más los portugueses?</h1>
+      <p class="lead">Cómo un dato mal registrado puede inventar un patrón: 117.395 reservas de dos hoteles de Portugal entre 2015 y 2017.</p>
+      <p class="byline">Roger Petit Gozálvez · Diciembre de 2026</p>
+    </div>
+  </header>
+
+  <nav class="filters" aria-label="Filtro de hotel">
+    <div class="wrap">
+      <span id="hotel-label">Hotel</span>
+      <div class="seg" role="radiogroup" aria-labelledby="hotel-label">
+        <button type="button" role="radio" aria-checked="true" data-hotel="ambos">Ambos</button>
+        <button type="button" role="radio" aria-checked="false" data-hotel="city">City<span class="long"> Hotel</span> · Lisboa</button>
+        <button type="button" role="radio" aria-checked="false" data-hotel="resort">Resort<span class="long"> Hotel</span> · Algarve</button>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="wrap scrolly" aria-label="Historia">
+      <div class="steps">
+        <div class="step" data-scene="0">
+          <div class="card">
+            <p class="num">1 / 7 · El problema</p>
+            <h2>Más de un tercio de las reservas no llega al hotel</h2>
+            <p>Se cancelan <b data-k="total_pct"></b> de las reservas: <b data-k="total_cancel"></b> de <span data-k="total_n"></span>. Cada cancelación es una habitación que hay que volver a vender.</p>
+            <p class="aside">Usa el selector de arriba para ver cada hotel por separado. Todos los gráficos y cifras se actualizan.</p>
+          </div>
+        </div>
+        <div class="step" data-scene="1">
+          <div class="card">
+            <p class="num">2 / 7 · La primera lectura</p>
+            <h2>Las reservas portuguesas se cancelan más del doble</h2>
+            <p>Las reservas registradas como portuguesas se cancelan un <b data-k="prt"></b>, frente al <b data-k="int"></b> de las internacionales: <b data-k="ratio"></b> veces más.</p>
+            <p>La conclusión parece evidente: pedir depósito a los clientes nacionales. Es la idea con la que empecé este análisis. Pero los datos no la sostienen.</p>
+          </div>
+        </div>
+        <div class="step" data-scene="2">
+          <div class="card">
+            <p class="num">3 / 7 · No todas las reservas son iguales</p>
+            <h2>Las reservas no reembolsables se cancelan casi siempre</h2>
+            <p>El <b data-k="nr_prt"></b> de las reservas portuguesas son <i>no reembolsables</i>, frente al <b data-k="nr_int"></b> de las internacionales. Y ese tipo de reserva figura como cancelada en el <b data-k="nr_cancel"></b> de los casos.</p>
+            <p>No parecen viajeros que cambian de planes: en el conjunto de los datos, el 97 % de estas reservas llegan por grupos y operadores turísticos. Son bloques de habitaciones que se reservan y luego se liberan.</p>
+          </div>
+        </div>
+        <div class="step" data-scene="3">
+          <div class="card">
+            <p class="num">4 / 7 · Comparar lo comparable</p>
+            <h2>Con reservas equivalentes, la brecha se reduce</h2>
+            <p>Si se comparan solo las reservas sin depósito, la diferencia baja de <b data-k="gap1"></b> a <b data-k="gap2"></b> puntos. Si además se miran solo las agencias online, queda en <b data-k="gap3"></b>.</p>
+            <p data-k="gap_sentence"></p>
+          </div>
+        </div>
+        <div class="step" data-scene="4">
+          <div class="card">
+            <p class="num">5 / 7 · Una diferencia imposible</p>
+            <h2>En el mismo canal, unos casi nunca cancelan y otros casi siempre</h2>
+            <p>En los grupos, los clientes internacionales cancelan un <b data-k="g_int"></b> y los "portugueses", un <b data-k="g_prt"></b>. En los operadores offline: <b data-k="o_int"></b> frente a <b data-k="o_prt"></b>.</p>
+            <p>Una diferencia tan extrema dentro del mismo canal no parece un comportamiento. Apunta a cómo se registran los datos.</p>
+          </div>
+        </div>
+        <div class="step" data-scene="5">
+          <div class="card">
+            <p class="num">6 / 7 · La explicación</p>
+            <h2>La nacionalidad se confirma en el check-in</h2>
+            <blockquote>"It is also common for hotels not to know the correct nationality of the customer until the moment of check-in."<cite>Antonio, Almeida y Nunes (2019), artículo original del dataset</cite></blockquote>
+            <p>Portugal es el <b data-k="comp_stay"></b> de las reservas que llegaron al hotel, pero el <b data-k="comp_cancel"></b> de las canceladas. Una reserva cancelada nunca pasa por recepción, así que su país no se corrige: en estos datos, la mayoría figura como Portugal.</p>
+          </div>
+        </div>
+        <div class="step" data-scene="6">
+          <div class="card">
+            <p class="num">7 / 7 · Una señal fiable</p>
+            <h2>La antelación sí se conoce al reservar</h2>
+            <p>Sin contar las no reembolsables, la tasa de cancelación sube del <b data-k="lt_first"></b> (llegada en menos de una semana) al <b data-k="lt_181"></b> (de 6 a 12 meses de antelación).</p>
+            <p class="aside">Las reservas con más de un año de antelación son pocas (<span data-k="lt_last_n"></span>) y bajan al <span data-k="lt_last"></span>. La línea gris incluye las no reembolsables, que exageran la pendiente.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="figure-col">
+        <div class="figure-wrap">
+          <figure aria-labelledby="fig-title">
+            <h3 id="fig-title" aria-live="polite"></h3>
+            <p class="fig-sub" id="fig-sub"></p>
+            <svg id="chart" role="img" aria-labelledby="fig-title fig-sub"></svg>
+            <details>
+              <summary>Ver los datos en tabla</summary>
+              <table id="fig-table"><thead></thead><tbody></tbody></table>
+            </details>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="after">
+      <div class="wrap">
+        <h2>Conclusión</h2>
+        <p class="big-idea">La alta cancelación "portuguesa" no es un rasgo de los clientes. Se explica por el tipo de reserva y por cómo se registra la nacionalidad. Para anticipar cancelaciones conviene usar lo que se sabe al reservar (antelación, depósito, canal), no el país.</p>
+
+        <div class="cols">
+          <div>
+            <h3>Qué haría con este resultado</h3>
+            <ol>
+              <li><b>No exigir depósito por nacionalidad.</b> La diferencia se debe sobre todo al tipo de reserva y al registro, no a los clientes.</li>
+              <li><b>Revisar los bloques de grupos y operadores.</b> Concentran las reservas no reembolsables canceladas. Las condiciones de liberación de esos cupos son la palanca real.</li>
+              <li><b>Usar la antelación y el canal</b> para decidir el overbooking y las condiciones de la tarifa.</li>
+              <li><b>Registrar el país al reservar</b>, no solo en el check-in. Así las cancelaciones no quedan con un valor que no les corresponde.</li>
+            </ol>
+          </div>
+          <div>
+            <h3>Limitaciones</h3>
+            <ul>
+              <li>Solo dos hoteles de Portugal, con llegadas entre julio de 2015 y agosto de 2017.</li>
+              <li>Es un análisis observacional: muestra asociaciones, no causas.</li>
+              <li>El artículo confirma que la nacionalidad suele no conocerse hasta el check-in, pero no dice qué valor se guarda mientras tanto. Que sea Portugal se deduce de los datos.</li>
+              <li>En el Resort queda una diferencia de unos 20 puntos en las reservas online sin depósito, que esta historia no termina de explicar.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3>Datos y método</h3>
+        <p class="method">
+          Datos: <i>Hotel booking demand datasets</i> (Antonio, Almeida y Nunes, 2019, Data in Brief 22, 41-49, <a href="https://doi.org/10.1016/j.dib.2018.11.126">doi:10.1016/j.dib.2018.11.126</a>).
+          Se aplica la misma limpieza que en el notebook de la asignatura: se quitan las reservas con 5 o más adultos, niños o bebés, las de ADR ≤ 0 o ≥ 1.000 € y las de 0 noches o 0 huéspedes. Quedan 117.395 reservas.
+          "Registrada como Portugal" significa <code>country = PRT</code>. Las 467 reservas sin país se excluyen de las comparaciones por origen.
+          El análisis exploratorio se hizo en un notebook de R (ggplot2). Los agregados de esta página se calculan con un script de R a partir del CSV original y se dibujan con D3.js.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">Roger Petit Gozálvez · Visualización de datos · UOC · Diciembre de 2026</div>
+  </footer>
+
+  <div class="tip" id="tip" role="status"></div>
+
+  <script src="data/story_data.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script>
+  (function () {
+    "use strict";
+
+    const DATA = window.STORY_DATA;
+    const W = 640;
+    const H = 400;
+    const svg = d3.select("#chart").attr("viewBox", `0 0 ${W} ${H}`);
+    const tip = document.getElementById("tip");
+    const loc = d3.formatLocale({ decimal: ",", thousands: ".", grouping: [3], currency: ["", " €"] });
+    const fInt = loc.format(",d");
+    const f1 = loc.format(".1f");
+    const f0 = loc.format(".0f");
+
+    let hotel = "ambos";
+    let scene = 0;
+
+    const HOTEL_LABEL = { ambos: "Ambos hoteles", city: "City Hotel (Lisboa)", resort: "Resort Hotel (Algarve)" };
+    const ORIGIN = { PRT: "Registradas como Portugal", INT: "Internacionales" };
+    const SEGMENT = { "Groups": "Grupos", "Offline TA/TO": "Operadores offline", "Online TA": "Agencias online", "Direct": "Directas", "Corporate": "Empresas" };
+
+    // Porcentaje con una cifra decimal solo por debajo del 10 %
+    function pct(v) { return (v * 100 < 10 ? f1(v * 100) : f0(v * 100)) + " %"; }
+    function pct1(v) { return f1(v * 100) + " %"; }
+    function pp(a, b) { return f0((a - b) * 100); }
+
+    // ---------- Textos dinámicos ----------
+    function keys(d) {
+      const c = d.controles;
+      const seg = (s) => d.segmento.find((x) => x.segmento === s);
+      const lt = d.antelacion;
+      const g1 = c[0].PRT.tasa - c[0].INT.tasa;
+      const g3 = c[2].PRT.tasa - c[2].INT.tasa;
+      let sentence;
+      if (g3 < g1 * 0.25) {
+        sentence = "En este hotel la diferencia casi desaparece: la mayor parte de la brecha era el tipo de reserva.";
+      } else if (g3 < g1 * 0.6) {
+        sentence = "La diferencia existe, pero es una fracción de la inicial. Cambia el selector de hotel: en el City casi desaparece y en el Resort resiste.";
+      } else {
+        sentence = "Aquí la diferencia resiste: el tipo de reserva no basta para explicarla. La pista está en la siguiente escena.";
+      }
+      return {
+        total_pct: pct(d.total.tasa),
+        total_cancel: fInt(d.total.canceladas),
+        total_n: fInt(d.total.n),
+        prt: pct(d.origen.PRT.tasa),
+        int: pct(d.origen.INT.tasa),
+        ratio: f1(d.origen.PRT.tasa / d.origen.INT.tasa),
+        nr_prt: pct(d.non_refund.PRT.pct),
+        nr_int: pct1(d.non_refund.INT.pct),
+        nr_cancel: pct1(d.deposito["Non Refund"].tasa),
+        gap1: pp(c[0].PRT.tasa, c[0].INT.tasa),
+        gap2: pp(c[1].PRT.tasa, c[1].INT.tasa),
+        gap3: pp(c[2].PRT.tasa, c[2].INT.tasa),
+        gap_sentence: sentence,
+        g_int: pct(seg("Groups").INT.tasa),
+        g_prt: pct(seg("Groups").PRT.tasa),
+        o_int: pct(seg("Offline TA/TO").INT.tasa),
+        o_prt: pct(seg("Offline TA/TO").PRT.tasa),
+        comp_stay: pct(d.composicion.no_cancelada.pct_prt),
+        comp_cancel: pct(d.composicion.cancelada.pct_prt),
+        lt_first: pct(lt[0].sin_nr.tasa),
+        lt_181: pct(lt[4].sin_nr.tasa),
+        lt_last: pct(lt[5].sin_nr.tasa),
+        lt_last_n: fInt(lt[5].sin_nr.n) + " reservas"
+      };
+    }
+
+    function updateText() {
+      const k = keys(DATA[hotel]);
+      document.querySelectorAll("[data-k]").forEach((el) => { el.textContent = k[el.dataset.k]; });
+    }
+
+    // ---------- Tooltip ----------
+    function showTip(rows, ev, el) {
+      tip.replaceChildren();
+      rows.forEach((r) => {
+        const row = document.createElement("div");
+        row.className = "row";
+        if (r.color) {
+          const key = document.createElement("span");
+          key.className = "key";
+          key.style.background = r.color;
+          row.appendChild(key);
+        }
+        const v = document.createElement("span");
+        v.className = "v";
+        v.textContent = r.value;
+        const l = document.createElement("span");
+        l.className = "l";
+        l.textContent = r.label;
+        row.append(v, l);
+        tip.appendChild(row);
+      });
+      tip.style.display = "block";
+      let x, y;
+      if (ev && ev.clientX !== undefined) {
+        x = ev.clientX + 14;
+        y = ev.clientY + 14;
+      } else {
+        const b = el.getBoundingClientRect();
+        x = b.left + b.width / 2;
+        y = b.top - 10;
+      }
+      const tb = tip.getBoundingClientRect();
+      if (x + tb.width > window.innerWidth - 8) x = Math.max(8, x - tb.width - 28);
+      if (y + tb.height > window.innerHeight - 8) y = Math.max(8, y - tb.height - 28);
+      tip.style.left = x + "px";
+      tip.style.top = y + "px";
+    }
+    function hideTip() { tip.style.display = "none"; }
+
+    // Asocia el tooltip a un elemento (ratón y teclado)
+    function bindTip(sel, rowsFn, onEnter, onLeave) {
+      sel.attr("tabindex", 0)
+        .on("pointermove", function (ev, d) { showTip(rowsFn(d), ev, this); if (onEnter) onEnter(d, this); })
+        .on("focus", function (ev, d) { showTip(rowsFn(d), null, this); if (onEnter) onEnter(d, this); })
+        .on("pointerleave blur", function (ev, d) { hideTip(); if (onLeave) onLeave(d, this); });
+    }
+    function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+    // ---------- Tabla accesible ----------
+    function setTable(cols, rows) {
+      const thead = document.querySelector("#fig-table thead");
+      const tbody = document.querySelector("#fig-table tbody");
+      thead.replaceChildren();
+      tbody.replaceChildren();
+      const tr = document.createElement("tr");
+      cols.forEach((c, i) => {
+        const th = document.createElement("th");
+        th.textContent = c;
+        if (i > 0) th.className = "n";
+        tr.appendChild(th);
+      });
+      thead.appendChild(tr);
+      rows.forEach((r) => {
+        const row = document.createElement("tr");
+        r.forEach((c, i) => {
+          const td = document.createElement("td");
+          td.textContent = c;
+          if (i > 0) td.className = "n";
+          row.appendChild(td);
+        });
+        tbody.appendChild(row);
+      });
+    }
+
+    // ---------- Piezas comunes ----------
+    // Barra horizontal con extremo redondeado y base recta
+    function barPath(x0, y, w, h) {
+      if (w <= 0) return "";
+      const r = Math.min(4, w, h / 2);
+      return `M${x0},${y}h${w - r}a${r},${r} 0 0 1 ${r},${r}v${h - 2 * r}a${r},${r} 0 0 1 -${r},${r}h${-(w - r)}z`;
+    }
+
+    // Rejilla vertical de porcentajes
+    function xGrid(g, x, y0, y1, labels) {
+      const ticks = [0, 0.25, 0.5, 0.75, 1];
+      g.selectAll(null).data(ticks).join("line")
+        .attr("class", (t) => (t === 0 ? "baseline" : "grid"))
+        .attr("x1", x).attr("x2", x).attr("y1", y0).attr("y2", y1);
+      if (labels) {
+        g.selectAll(null).data(ticks).join("text")
+          .attr("class", "t2").attr("x", x).attr("y", y1 + 16).attr("text-anchor", "middle")
+          .text((t) => f0(t * 100) + " %");
+      }
+    }
+
+    // Leyenda de puntos o cuadrados
+    function legend(g, items, x, y) {
+      let cx = x;
+      items.forEach((it) => {
+        const node = g.append("g").attr("transform", `translate(${cx},${y})`);
+        if (it.shape === "dot") node.append("circle").attr("r", 6).attr("cy", -4).attr("class", it.cls);
+        else if (it.shape === "line") node.append("line").attr("x1", -8).attr("x2", 8).attr("y1", -4).attr("y2", -4).attr("class", it.cls);
+        else node.append("rect").attr("x", -6).attr("y", -10).attr("width", 12).attr("height", 12).attr("rx", 2).attr("class", it.cls);
+        const t = node.append("text").attr("class", "t1").attr("x", 12).attr("y", 0).style("font-size", "13px").text(it.label);
+        cx += 12 + t.node().getComputedTextLength() + 26;
+      });
+    }
+
+    // Filas de barras horizontales con etiqueta, valor y tooltip
+    function hbars(g, rows, o) {
+      const x = d3.scaleLinear([0, 1], [o.left, o.right]);
+      const yEnd = o.top + rows.length * o.rowH - (o.rowH - o.barH);
+      xGrid(g, x, o.top - 10, yEnd + 10, o.axis !== false);
+      rows.forEach((r, i) => {
+        const y = o.top + i * o.rowH;
+        g.append("text").attr("class", "t1").attr("x", o.left - 12).attr("y", y + o.barH / 2 + 5)
+          .attr("text-anchor", "end").style("font-weight", r.bold ? 650 : 400).text(r.label);
+        g.append("path").attr("class", r.cls + " lift").attr("d", barPath(o.left, y, x(r.v) - o.left, o.barH));
+        g.append("text").attr("class", "tv").attr("x", x(r.v) + 8).attr("y", y + o.barH / 2 + 5).text(pct(r.v));
+        const hit = g.append("rect").datum(r).attr("class", "hit").attr("x", 0).attr("y", y - (o.rowH - o.barH) / 2)
+          .attr("width", W).attr("height", o.rowH);
+        bindTip(hit, (d) => d.tip);
+      });
+    }
+
+    // Gráfico de pesas: un punto por origen y la diferencia a la derecha
+    function dumbbell(g, rows, o) {
+      const x = d3.scaleLinear([0, 1], [o.left + 52, o.right]);
+      const yEnd = o.top + rows.length * o.rowH;
+      legend(g, [{ shape: "dot", cls: "m-prt", label: ORIGIN.PRT }, { shape: "dot", cls: "m-int", label: ORIGIN.INT }], o.left, 22);
+      g.append("text").attr("class", "t2").attr("x", W - 10).attr("y", o.top - 18).attr("text-anchor", "end").text("Diferencia");
+      xGrid(g, x, o.top - 6, yEnd - o.rowH / 2 + 18, true);
+      rows.forEach((r, i) => {
+        const y = o.top + i * o.rowH + 6;
+        const lo = r.PRT.tasa >= r.INT.tasa ? "INT" : "PRT";
+        const hi = lo === "INT" ? "PRT" : "INT";
+        g.append("text").attr("class", "t1").attr("x", o.left - 14).attr("y", y + 5).attr("text-anchor", "end")
+          .style("font-weight", r.bold ? 650 : 400).text(r.label);
+        g.append("line").attr("class", "connector").attr("x1", x(r.INT.tasa)).attr("x2", x(r.PRT.tasa)).attr("y1", y).attr("y2", y);
+        ["INT", "PRT"].forEach((k) => {
+          g.append("circle").attr("class", (k === "PRT" ? "m-prt" : "m-int") + " ring").attr("cx", x(r[k].tasa)).attr("cy", y).attr("r", 7);
+        });
+        g.append("text").attr("class", "t1").attr("x", x(r[lo].tasa) - 12).attr("y", y + 5).attr("text-anchor", "end").text(pct(r[lo].tasa));
+        g.append("text").attr("class", "tv").attr("x", x(r[hi].tasa) + 12).attr("y", y + 5).text(pct(r[hi].tasa));
+        const gap = (r.PRT.tasa - r.INT.tasa) * 100;
+        g.append("text").attr("class", "tv").attr("x", W - 10).attr("y", y + 5).attr("text-anchor", "end")
+          .text((gap >= 0 ? "+" : "−") + f0(Math.abs(gap)) + " pp");
+        const hit = g.append("rect").datum(r).attr("class", "hit").attr("x", 0).attr("y", y - o.rowH / 2).attr("width", W).attr("height", o.rowH);
+        bindTip(hit, (d) => [
+          { value: d.label, label: "" },
+          { color: css("--prt"), value: pct1(d.PRT.tasa), label: `${ORIGIN.PRT} (n = ${fInt(d.PRT.n)})` },
+          { color: css("--int"), value: pct1(d.INT.tasa), label: `${ORIGIN.INT} (n = ${fInt(d.INT.n)})` }
+        ]);
+      });
+    }
+
+    // ---------- Escenas ----------
+    const SCENES = [
+      {
+        title: "De cada 100 reservas, ¿cuántas se cancelan?",
+        draw(g, d) {
+          const k = Math.round(d.total.tasa * 100);
+          const size = 25;
+          const gap = 4;
+          const x0 = 30;
+          const y0 = 30;
+          const cells = d3.range(100);
+          const wg = g.append("g");
+          wg.selectAll(null).data(cells).join("rect")
+            .attr("x", (i) => x0 + (i % 10) * (size + gap)).attr("y", (i) => y0 + Math.floor(i / 10) * (size + gap))
+            .attr("width", size).attr("height", size).attr("rx", 4)
+            .attr("class", (i) => (i < k ? "m-ink" : "m-empty"));
+          const canc = d.total.canceladas;
+          const hit = wg.append("rect").datum(d).attr("class", "hit").attr("x", x0).attr("y", y0).attr("width", 10 * (size + gap)).attr("height", 10 * (size + gap));
+          bindTip(hit, () => [
+            { color: css("--mark-ink"), value: fInt(canc), label: "canceladas" },
+            { color: css("--mark-empty"), value: fInt(d.total.n - canc), label: "no canceladas" }
+          ]);
+          const tx = 350;
+          g.append("text").attr("x", tx).attr("y", 150).attr("class", "tv").style("font-size", "84px").style("font-weight", 700).text(k);
+          g.append("text").attr("x", tx).attr("y", 186).attr("class", "t1").style("font-size", "18px").text("de cada 100 reservas");
+          g.append("text").attr("x", tx).attr("y", 210).attr("class", "t1").style("font-size", "18px").text("se cancelan");
+          g.append("text").attr("x", tx).attr("y", 246).attr("class", "t2").text(`${fInt(canc)} de ${fInt(d.total.n)} reservas`);
+          legend(g, [{ shape: "rect", cls: "m-ink", label: "Cancelada" }, { shape: "rect", cls: "m-empty", label: "No cancelada" }], x0 + 6, y0 + 10 * (size + gap) + 26);
+          setTable(["", "Reservas", "%"], [
+            ["Canceladas", fInt(canc), pct1(d.total.tasa)],
+            ["No canceladas", fInt(d.total.n - canc), pct1(1 - d.total.tasa)]
+          ]);
+        }
+      },
+      {
+        title: "Tasa de cancelación según el país registrado",
+        draw(g, d) {
+          const rows = ["PRT", "INT"].map((k) => ({
+            label: ORIGIN[k], v: d.origen[k].tasa, cls: k === "PRT" ? "m-prt" : "m-int",
+            tip: [{ color: css(k === "PRT" ? "--prt" : "--int"), value: pct1(d.origen[k].tasa), label: `${ORIGIN[k]} · ${fInt(d.origen[k].n)} reservas` }]
+          }));
+          hbars(g, rows, { top: 80, left: 200, right: 560, rowH: 80, barH: 24 });
+          g.append("text").attr("class", "t1").attr("x", 200).attr("y", 310).style("font-size", "18px")
+            .text(`×${f1(d.origen.PRT.tasa / d.origen.INT.tasa)} más cancelaciones`);
+          setTable(["Origen", "Reservas", "Cancelación"], ["PRT", "INT"].map((k) => [ORIGIN[k], fInt(d.origen[k].n), pct1(d.origen[k].tasa)]));
+        }
+      },
+      {
+        title: "El peso de las reservas no reembolsables",
+        draw(g, d) {
+          g.append("text").attr("class", "t1").attr("x", 20).attr("y", 26).style("font-weight", 650).text("Reservas no reembolsables, según el origen");
+          const a = ["PRT", "INT"].map((k) => ({
+            label: ORIGIN[k], v: d.non_refund[k].pct, cls: k === "PRT" ? "m-prt" : "m-int",
+            tip: [{ color: css(k === "PRT" ? "--prt" : "--int"), value: pct1(d.non_refund[k].pct), label: `${ORIGIN[k]} · ${fInt(d.non_refund[k].n)} no reembolsables` }]
+          }));
+          hbars(g, a, { top: 52, left: 200, right: 560, rowH: 44, barH: 22 });
+          g.append("text").attr("class", "t1").attr("x", 20).attr("y", 206).style("font-weight", 650).text("Tasa de cancelación, según el depósito");
+          const dep = [["Non Refund", "No reembolsable"], ["No Deposit", "Sin depósito"], ["Refundable", "Reembolsable"]];
+          const b = dep.filter(([k]) => d.deposito[k]).map(([k, l]) => ({
+            label: l, v: d.deposito[k].tasa, cls: k === "Non Refund" ? "m-ink" : "m-empty", bold: k === "Non Refund",
+            tip: [{ value: pct1(d.deposito[k].tasa), label: `${l} · ${fInt(d.deposito[k].n)} reservas` }]
+          }));
+          hbars(g, b, { top: 232, left: 200, right: 560, rowH: 40, barH: 22 });
+          setTable(["", "Reservas", "%"], [
+            ...["PRT", "INT"].map((k) => [`No reembolsables · ${ORIGIN[k]}`, fInt(d.non_refund[k].n), pct1(d.non_refund[k].pct)]),
+            ...dep.filter(([k]) => d.deposito[k]).map(([k, l]) => [`Cancelación · ${l}`, fInt(d.deposito[k].n), pct1(d.deposito[k].tasa)])
+          ]);
+        }
+      },
+      {
+        title: "La brecha al comparar reservas equivalentes",
+        draw(g, d) {
+          const rows = d.controles.map((c, i) => ({ label: c.filtro, PRT: c.PRT, INT: c.INT, bold: i === 0 }));
+          dumbbell(g, rows, { top: 96, left: 200, right: 540, rowH: 84 });
+          setTable(["Comparación", "Portugal", "Internacional", "Diferencia"], rows.map((r) => [r.label, pct1(r.PRT.tasa), pct1(r.INT.tasa), pp(r.PRT.tasa, r.INT.tasa) + " pp"]));
+        }
+      },
+      {
+        title: "Tasa de cancelación por canal de venta y origen",
+        draw(g, d) {
+          const rows = d.segmento.map((s) => ({ label: SEGMENT[s.segmento], PRT: s.PRT, INT: s.INT, bold: s.segmento === "Groups" || s.segmento === "Offline TA/TO" }))
+            .sort((a, b) => (b.PRT.tasa - b.INT.tasa) - (a.PRT.tasa - a.INT.tasa));
+          dumbbell(g, rows, { top: 84, left: 150, right: 540, rowH: 58 });
+          setTable(["Canal", "Portugal", "Internacional", "Diferencia"], rows.map((r) => [r.label, `${pct1(r.PRT.tasa)} (n = ${fInt(r.PRT.n)})`, `${pct1(r.INT.tasa)} (n = ${fInt(r.INT.n)})`, pp(r.PRT.tasa, r.INT.tasa) + " pp"]));
+        }
+      },
+      {
+        title: "Peso de Portugal entre las reservas que llegan y las canceladas",
+        draw(g, d) {
+          legend(g, [{ shape: "rect", cls: "m-prt", label: ORIGIN.PRT }, { shape: "rect", cls: "m-int", label: ORIGIN.INT }], 26, 30);
+          const left = 20;
+          const right = W - 20;
+          const bars = [
+            { key: "no_cancelada", label: "Reservas que llegaron al hotel", y: 110 },
+            { key: "cancelada", label: "Reservas canceladas", y: 220 }
+          ];
+          bars.forEach((b) => {
+            const c = d.composicion[b.key];
+            g.append("text").attr("class", "t1").attr("x", left).attr("y", b.y - 12).style("font-weight", 650).text(b.label);
+            g.append("text").attr("class", "t2").attr("x", right).attr("y", b.y - 12).attr("text-anchor", "end").text(fInt(c.n) + " reservas");
+            const wAll = right - left;
+            const wP = c.pct_prt * wAll - 1;
+            const parts = [
+              { k: "PRT", x: left, w: wP, v: c.pct_prt, cls: "m-prt", tcls: "tin-prt" },
+              { k: "INT", x: left + wP + 2, w: wAll - wP - 2, v: 1 - c.pct_prt, cls: "m-int", tcls: "tin-int" }
+            ];
+            parts.forEach((p) => {
+              const r = g.append("rect").datum(p).attr("class", p.cls).attr("x", p.x).attr("y", b.y).attr("width", Math.max(0, p.w)).attr("height", 28).attr("rx", 4);
+              if (p.w > 48) g.append("text").attr("class", p.tcls).attr("x", p.x + 8).attr("y", b.y + 19).text(pct(p.v));
+              bindTip(r, (q) => [{ color: css(q.k === "PRT" ? "--prt" : "--int"), value: `${pct1(q.v)} · ${fInt(Math.round(q.v * c.n))}`, label: `${ORIGIN[q.k]} · ${b.label.toLowerCase()}` }]);
+            });
+          });
+          const s = d.composicion.no_cancelada.pct_prt;
+          const cc = d.composicion.cancelada.pct_prt;
+          g.append("text").attr("class", "t1").attr("x", left).attr("y", 310).style("font-size", "16px")
+            .text(`Portugal pasa del ${pct(s)} de las estancias al ${pct(cc)} de las cancelaciones.`);
+          g.append("text").attr("class", "t2").attr("x", left).attr("y", 334)
+            .text("Una reserva cancelada nunca llega al check-in, donde se confirma la nacionalidad.");
+          setTable(["", "Reservas", "% Portugal", "% Internacional"], bars.map((b) => {
+            const c = d.composicion[b.key];
+            return [b.label, fInt(c.n), pct1(c.pct_prt), pct1(1 - c.pct_prt)];
+          }));
+        }
+      },
+      {
+        title: "Tasa de cancelación según la antelación de la reserva",
+        draw(g, d) {
+          const lt = d.antelacion;
+          const left = 60;
+          const right = 470;
+          const x = d3.scalePoint(lt.map((t) => t.tramo), [left + 20, right]);
+          const y = d3.scaleLinear([0, 0.8], [330, 40]);
+          [0, 0.2, 0.4, 0.6, 0.8].forEach((t) => {
+            g.append("line").attr("class", t === 0 ? "baseline" : "grid").attr("x1", left).attr("x2", right + 20).attr("y1", y(t)).attr("y2", y(t));
+            g.append("text").attr("class", "t2").attr("x", left - 8).attr("y", y(t) + 4).attr("text-anchor", "end").text(f0(t * 100) + " %");
+          });
+          lt.forEach((t) => {
+            g.append("text").attr("class", "t2").attr("x", x(t.tramo)).attr("y", 352).attr("text-anchor", "middle").text(t.tramo);
+          });
+          g.append("text").attr("class", "t2").attr("x", (left + right) / 2).attr("y", 384).attr("text-anchor", "middle").text("Días entre la reserva y la llegada");
+          const cross = g.append("line").attr("class", "crosshair").attr("y1", 36).attr("y2", 330).style("display", "none");
+          const series = [
+            { key: "todas", cls: "all", label: "Todas las reservas", color: "--int" },
+            { key: "sin_nr", cls: "nr", label: "Sin no reembolsables", color: "--blue" }
+          ];
+          series.forEach((s) => {
+            g.append("path").attr("class", "line-" + s.cls).attr("d", d3.line().x((t) => x(t.tramo)).y((t) => y(t[s.key].tasa))(lt));
+            g.selectAll(null).data(lt).join("circle").attr("class", "dot-" + s.cls + " ring").attr("cx", (t) => x(t.tramo)).attr("cy", (t) => y(t[s.key].tasa)).attr("r", 4.5);
+          });
+          // Etiquetas al final de cada línea, separadas si se solapan
+          const last = lt[lt.length - 1];
+          let ya = y(last.todas.tasa);
+          let yb = y(last.sin_nr.tasa);
+          if (Math.abs(ya - yb) < 36) {
+            const mid = (ya + yb) / 2;
+            if (ya <= yb) { ya = mid - 18; yb = mid + 18; } else { ya = mid + 18; yb = mid - 18; }
+          }
+          [[series[0], ya, last.todas.tasa], [series[1], yb, last.sin_nr.tasa]].forEach(([s, yy, v]) => {
+            g.append("text").attr("class", "tv").attr("x", right + 14).attr("y", yy - 2).text(pct(v));
+            g.append("text").attr("class", "t2").attr("x", right + 14).attr("y", yy + 14).text(s.label);
+          });
+          const step = x.step();
+          lt.forEach((t) => {
+            const hit = g.append("rect").datum(t).attr("class", "hit").attr("x", x(t.tramo) - step / 2).attr("y", 30).attr("width", step).attr("height", 310);
+            bindTip(hit, (q) => [
+              { value: `${q.tramo} días`, label: "" },
+              { color: css("--int"), value: pct1(q.todas.tasa), label: `todas (n = ${fInt(q.todas.n)})` },
+              { color: css("--blue"), value: pct1(q.sin_nr.tasa), label: `sin no reembolsables (n = ${fInt(q.sin_nr.n)})` }
+            ], (q) => { cross.style("display", null).attr("x1", x(q.tramo)).attr("x2", x(q.tramo)); }, () => cross.style("display", "none"));
+          });
+          setTable(["Antelación (días)", "Todas", "Sin no reembolsables", "n (sin no reemb.)"], lt.map((t) => [t.tramo, pct1(t.todas.tasa), pct1(t.sin_nr.tasa), fInt(t.sin_nr.n)]));
+        }
+      }
+    ];
+
+    // ---------- Dibujo ----------
+    function render() {
+      const d = DATA[hotel];
+      const s = SCENES[scene];
+      hideTip();
+      svg.selectAll("*").remove();
+      const g = svg.append("g").attr("class", "fade");
+      document.getElementById("fig-title").textContent = s.title;
+      document.getElementById("fig-sub").textContent = `${HOTEL_LABEL[hotel]} · ${fInt(d.total.n)} reservas`;
+      s.draw(g, d);
+    }
+
+    // Activación de escenas al hacer scroll
+    const steps = Array.from(document.querySelectorAll(".step"));
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        const i = +e.target.dataset.scene;
+        steps.forEach((s) => s.classList.toggle("active", s === e.target));
+        if (i !== scene) { scene = i; render(); }
+      });
+    }, { rootMargin: "-45% 0px -45% 0px" });
+    steps.forEach((s) => io.observe(s));
+    steps[0].classList.add("active");
+
+    // Selector de hotel: actualiza gráfico y textos
+    document.querySelectorAll(".seg button").forEach((b) => {
+      b.addEventListener("click", () => {
+        hotel = b.dataset.hotel;
+        document.querySelectorAll(".seg button").forEach((o) => o.setAttribute("aria-checked", String(o === b)));
+        updateText();
+        render();
+      });
+    });
+
+    // Redibuja si cambia el modo claro u oscuro
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+
+    updateText();
+    render();
+  })();
+  </script>
+</body>
+</html>
